@@ -25,6 +25,16 @@ class Ledger:
     def has(self, drive_file_id: str) -> bool:
         return drive_file_id in self._ids
 
+    def taken_slots(self) -> list[datetime]:
+        """Publish times already used by earlier uploads, so later runs leave those slots alone."""
+        slots = []
+        for entry in self.entries:
+            try:
+                slots.append(datetime.fromisoformat(entry["publish_at"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+        return slots
+
     def add(
         self,
         drive_file_id: str,

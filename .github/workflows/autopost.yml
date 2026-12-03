@@ -2,9 +2,10 @@ name: autopost
 
 on:
   schedule:
-    # GitHub cron is UTC. This is 06:07 in Asia/Dhaka (UTC+6); a non-zero minute avoids GitHub's top-of-hour load delays.
-    # For another timezone: 06:07 local converted to UTC, as "MINUTE HOUR * * *".
-    - cron: "7 0 * * *"
+    # Every 3 hours (UTC). GitHub often starts scheduled runs hours late, so each run fills every
+    # free slot of the next 2 days; posted_log.json stops a slot or file from being used twice.
+    # A non-zero minute avoids GitHub's top-of-hour load delays.
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       dry_run:

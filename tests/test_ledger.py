@@ -64,3 +64,16 @@ def test_bom_prefixed_ledger_loads(tmp_path):
     path = tmp_path / "posted_log.json"
     path.write_text("\ufeff[]", encoding="utf-8")
     assert Ledger(path).entries == []
+
+
+def test_taken_slots_returns_publish_times(tmp_path):
+    from datetime import datetime, timezone
+
+    from autopost.ledger import Ledger
+
+    ledger = Ledger(tmp_path / "log.json")
+    when = datetime(2026, 12, 3, 2, 45, tzinfo=timezone.utc)
+    ledger.add("f1", "v1", when, datetime(2026, 12, 2, 21, 0, tzinfo=timezone.utc))
+    ledger.entries.append({"drive_file_id": "bad", "publish_at": "not a date"})
+    assert Ledger(tmp_path / "log.json").taken_slots() == [when]
+    assert ledger.taken_slots() == [when]

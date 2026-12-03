@@ -1,4 +1,4 @@
-"""One autopost run: plan today's slots, upload, record, move, summarize."""
+"""One autopost run: fill the free slots of the next days, upload, record, summarize."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,7 @@ import logging
 import os
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, time, timedelta, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -21,12 +21,11 @@ from autopost.ledger import Ledger
 from autopost.metadata import Generator, build_metadata, parse_hashtags, pick_sidecar
 from autopost.models import DriveFile, Job
 from autopost.notify import send_telegram, write_step_summary
-from autopost.scheduler import plan_day, project_queue
+from autopost.scheduler import plan_run, project_queue
 from autopost.youtube import QuotaExceeded, build_body, upload
 
 log = logging.getLogger("autopost")
 KINDS = ("video", "short")
-MORNING_RUN_DEADLINE = time(6, 30)
 
 Uploader = Callable[[Path, dict], str]
 
@@ -39,6 +38,7 @@ class RunResult:
     quota_hit: bool = False
     queue_left: dict[str, int] = field(default_factory=dict)
     remaining: dict[str, list[DriveFile]] = field(default_factory=dict)
+    taken: list[datetime] = field(default_factory=list)  # slots already used, from the ledger
 
 
 def _stem(file: DriveFile) -> str:
@@ -125,8 +125,7 @@ def run(
                 log.warning("could not move already-posted %s: %s", video.name, exc)
 
     hashtags = _load_hashtags(drive, cfg, listings)
-    today = now.astimezone(cfg.timezone).date()
-    result = RunResult(planned=plan_day(today, now, cfg, pending["video"], pending["short"]))
+    result = RunResult(planned=plan_run(now, cfg, pending["video"], pending["short"], ledger.taken_slots()))
 
     for job in result.planned:
         stem = _stem(job.file)
@@ -174,24 +173,20 @@ def run(
     result.queue_left = {kind: len(pending[kind]) - done[kind] for kind in KINDS}
     uploaded_ids = {job.file.id for job, _ in result.uploaded}
     result.remaining = {kind: [f for f in pending[kind] if f.id not in uploaded_ids] for kind in KINDS}
+    result.taken = ledger.taken_slots()
     return result
 
 
-def format_queue(result: RunResult, cfg: Config, now: datetime, dry_run: bool) -> str:
+def format_queue(result: RunResult, cfg: Config, now: datetime) -> str:
     """Markdown list of every queued file with its expected publish time (first come, first served)."""
-    local = now.astimezone(cfg.timezone)
-    today = local.date()
-    # Uploads only happen in the daily morning run (before 06:30, the earliest allowed slot).
-    # After a real run, or any time after the morning run, the rest of the queue starts tomorrow.
-    used_today = not dry_run and bool(result.planned)
-    start = today if not used_today and local.time() < MORNING_RUN_DEADLINE else today + timedelta(days=1)
-    jobs = project_queue(start, now, cfg, result.remaining.get("video", []), result.remaining.get("short", []))
+    remaining = result.remaining
+    jobs = project_queue(now, cfg, remaining.get("video", []), remaining.get("short", []), result.taken)
     scheduled = {job.file.id: job for job in jobs}
     lines = [
         "# Upload queue",
         "",
-        f"Updated {now.astimezone(cfg.timezone):%Y-%m-%d %H:%M} ({cfg.timezone.key}). "
-        "Order: Drive upload time, first come first served. Times are estimates.",
+        f"Order: Drive upload time, first come first served. Times are {cfg.timezone.key}; "
+        "uploads happen up to 2 days ahead and go public at these times.",
         "",
         "| # | File | Added to Drive | Expected publish |",
         "|---|---|---|---|",
@@ -295,7 +290,7 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 1
 
     try:
-        Path(args.queue_file).write_text(format_queue(result, cfg, started, args.dry_run), encoding="utf-8")
+        Path(args.queue_file).write_text(format_queue(result, cfg, started), encoding="utf-8")
     except OSError as exc:
         log.warning("could not write %s: %s", args.queue_file, exc)
 

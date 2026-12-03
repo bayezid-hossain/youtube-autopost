@@ -1,6 +1,6 @@
 # Autopost: Google Drive → YouTube, on a schedule, for free
 
-Every morning a GitHub Actions job takes the next files from your Drive queue folders and uploads them to YouTube for today's time slots (max 6 per day).
+Every 3 hours a GitHub Actions job takes the next files from your Drive queue folder and uploads them to YouTube for the free time slots of today and tomorrow (max 6 slots per day). Each video is uploaded early and scheduled to go public at its slot time. GitHub often starts scheduled runs hours late; filling 2 days ahead means a late run never loses a slot.
 
 - `queue/videos/` → regular videos, `queue/shorts/` → Shorts. Only folders for kinds that have slots are needed; a shared read-only folder works.
 - Upload order: first come, first served by the time each file was added to Drive. `QUEUE.md` in the repo lists every queued file with its expected publish time; it is refreshed after every run.
@@ -29,7 +29,7 @@ Every morning a GitHub Actions job takes the next files from your Drive queue fo
    Sign in with the **channel's** Google account. Copy the three printed values.
 5. **Gemini key:** https://aistudio.google.com → *Get API key* (free tier).
 6. **Drive folders:** create `autopost/queue/videos`, `autopost/queue/shorts`, `autopost/posted`. Open each and copy the ID from the URL (`drive.google.com/drive/folders/<ID>`) into `config.yaml`. Set `timezone` and `slots` there too.
-7. **Cron time:** in `.github/workflows/autopost.yml` set the cron to 06:07 *your* time in UTC. Use a non-zero minute (avoids GitHub's top-of-hour delays). Examples: Asia/Dhaka `7 0 * * *`, Asia/Kolkata `37 0 * * *`, Europe/London (winter) `7 6 * * *`, America/New_York (winter) `7 11 * * *`. In timezones with daylight saving time the run shifts one hour later in summer (UTC cron doesn't follow DST), so keep all slots after 07:30.
+7. **Cron:** `.github/workflows/autopost.yml` runs every 3 hours (`17 */3 * * *`), in any timezone. No change needed.
 8. **GitHub:** create a **private** repo, push this folder, then add secrets under *Settings → Secrets and variables → Actions*: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GEMINI_API_KEY`. Optional: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (create a bot with @BotFather; get your chat ID from @userinfobot).
 9. **Test:** *Actions → autopost → Run workflow* with **dry_run** ticked. Check the plan in the job summary. Then put one small test video in `queue/shorts`, run again without dry run, and confirm: private video in Studio, metadata filled in, file moved to `posted/`, new commit updating `posted_log.json`. Manual runs only use today's slots that are still ahead. For a test late in the day, temporarily add a later slot. In Studio, try switching the test video to Public to see whether pre-audit uploads are locked.
 
