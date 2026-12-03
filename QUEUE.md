@@ -1,6 +1,6 @@
 # Upload queue
 
-Updated 2026-12-03 03:34 (Asia/Dhaka). Order: Drive upload time, first come first served. Times are estimates.
+Order: Drive upload time, first come first served. Times are Asia/Dhaka; uploads happen up to 2 days ahead and go public at these times.
 
 | # | File | Added to Drive | Expected publish |
 |---|---|---|---|
