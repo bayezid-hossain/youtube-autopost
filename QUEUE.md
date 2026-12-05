@@ -4,10 +4,7 @@ Order: Drive upload time, first come first served. Times are Asia/Dhaka; uploads
 
 | # | File | Added to Drive | Expected publish |
 |---|---|---|---|
-| 1 | Mortal Kombat 11 2025.12.02 - 22.24.35.20.Killing Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-07 08:45 |
-| 2 | Mortal Kombat 11 2025.12.02 - 22.27.49.22.Kombo.DVR.mp4 | 2026-11-18 20:54 | 2026-12-07 15:15 |
-| 3 | Mortal Kombat 11 2025.12.02 - 22.27.49.23.Fatal Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-07 21:00 |
-| 4 | Mortal Kombat 11 2025.12.02 - 22.27.53.24.Killing Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-08 08:45 |
-| 5 | Mortal Kombat 11 2025.12.02 - 22.29.24.25.Fatal Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-08 15:15 |
-| 6 | Mortal Kombat 11 2025.12.02 - 22.31.14.26.Fatal Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-08 21:00 |
-| 7 | NINA ULTIMATE WIN AGAINST RAVEN.mp4 | 2026-11-18 20:54 | 2026-12-09 08:45 |
+| 1 | Mortal Kombat 11 2025.12.02 - 22.27.53.24.Killing Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-08 08:45 |
+| 2 | Mortal Kombat 11 2025.12.02 - 22.29.24.25.Fatal Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-08 15:15 |
+| 3 | Mortal Kombat 11 2025.12.02 - 22.31.14.26.Fatal Blow.DVR.mp4 | 2026-11-18 20:54 | 2026-12-08 21:00 |
+| 4 | NINA ULTIMATE WIN AGAINST RAVEN.mp4 | 2026-11-18 20:54 | 2026-12-09 08:45 |
